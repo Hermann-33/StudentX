@@ -32,6 +32,7 @@ class AppConfig:
     enable_humanizer: bool
     humanizer_model: str
     humanizer_max_chars: int
+    embedding_batch_size: int
     top_k: int
     chunk_size: int
     chunk_overlap: int
@@ -54,9 +55,10 @@ def load_config() -> AppConfig:
     )
     openrouter_chat_model = os.getenv("OPENROUTER_CHAT_MODEL", "").strip()
     openrouter_embedding_model = os.getenv("OPENROUTER_EMBEDDING_MODEL", "").strip()
-    enable_humanizer = _read_bool("ENABLE_HUMANIZER", True)
+    enable_humanizer = _read_bool("ENABLE_HUMANIZER", False)
     humanizer_model = os.getenv("HUMANIZER_MODEL", "").strip()
     humanizer_max_chars = _read_int("HUMANIZER_MAX_CHARS", 12000)
+    embedding_batch_size = _read_int("EMBEDDING_BATCH_SIZE", 32)
     top_k = _read_int("TOP_K", 5)
     chunk_size = _read_int("CHUNK_SIZE", 1200)
     chunk_overlap = _read_int("CHUNK_OVERLAP", 200)
@@ -71,6 +73,8 @@ def load_config() -> AppConfig:
         raise ValueError("CHUNK_OVERLAP must be smaller than CHUNK_SIZE.")
     if humanizer_max_chars <= 0:
         raise ValueError("HUMANIZER_MAX_CHARS must be greater than zero.")
+    if embedding_batch_size <= 0:
+        raise ValueError("EMBEDDING_BATCH_SIZE must be greater than zero.")
     if not humanizer_model:
         humanizer_model = openrouter_chat_model
 
@@ -86,6 +90,7 @@ def load_config() -> AppConfig:
         enable_humanizer=enable_humanizer,
         humanizer_model=humanizer_model,
         humanizer_max_chars=humanizer_max_chars,
+        embedding_batch_size=embedding_batch_size,
         top_k=top_k,
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,

@@ -26,10 +26,21 @@ class EmbeddingClient:
         )
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        """Generate embeddings for a batch of texts."""
+        """Generate embeddings for texts using configured batches."""
 
         if not texts:
             return []
+
+        vectors: list[list[float]] = []
+        batch_size = self.config.embedding_batch_size
+        for start in range(0, len(texts), batch_size):
+            batch = texts[start : start + batch_size]
+            vectors.extend(self._embed_batch(batch))
+
+        return vectors
+
+    def _embed_batch(self, texts: list[str]) -> list[list[float]]:
+        """Generate embeddings for one provider request batch."""
 
         payload: dict[str, Any] = {
             "model": self.config.openrouter_embedding_model,
@@ -45,6 +56,11 @@ class EmbeddingClient:
         vectors = [item.get("embedding") for item in items]
         if not all(isinstance(vector, list) for vector in vectors):
             raise ValueError("Embedding response contains invalid vectors.")
+        if len(vectors) != len(texts):
+            raise ValueError(
+                "Embedding response count did not match request count. "
+                "Check whether OPENROUTER_EMBEDDING_MODEL supports the /embeddings endpoint."
+            )
 
         return vectors
 

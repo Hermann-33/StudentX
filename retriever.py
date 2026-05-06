@@ -28,6 +28,8 @@ def build_index(chunks: list[SourceChunk], embeddings: list[list[float]]) -> Ret
         raise ValueError("Chunk count and embedding count do not match.")
 
     matrix = np.array(embeddings, dtype="float32")
+    if matrix.ndim != 2 or matrix.shape[0] != len(chunks) or matrix.shape[1] == 0:
+        raise ValueError("Embeddings must be non-empty vectors with consistent dimensions.")
     dimension = matrix.shape[1]
     index = faiss.IndexFlatL2(dimension)
     index.add(matrix)
