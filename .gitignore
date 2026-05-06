@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+answers/*
+assignment/*
+sources/*
+!answers/.gitkeep
+!assignment/.gitkeep
+!sources/.gitkeep
